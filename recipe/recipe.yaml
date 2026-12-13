@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "29.0.0"
+  version: "43.1.0"
 
 package:
   name: gherkin-official
@@ -9,23 +9,21 @@ package:
 
 source:
   url: https://pypi.org/packages/source/g/gherkin-official/gherkin_official-${{ version }}.tar.gz
-  sha256: dbea32561158f02280d7579d179b019160d072ce083197625e2f80a6776bb9eb
+  sha256: 1ff635815e5360e1524358bb80b651fc90a4c2a9fde2f459095a98410208a155
 
 build:
   number: 0
   noarch: python
-  script:
-    # py2-only module with syntax that fails to byte-compile under py3
-    - rm gherkin/count_symbols_py2.py
-    - ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  script: ${{ PYTHON }} -m pip install . -vv
 
 requirements:
   host:
     - python ${{ python_min }}.*
     - pip
-    - setuptools
+    - uv-build >=0.13.0,<0.14.0
   run:
     - python >=${{ python_min }}
+    - typing_extensions >=4
 
 tests:
   - python:
@@ -33,8 +31,23 @@ tests:
         - gherkin
         - gherkin.parser
         - gherkin.errors
+        - gherkin.pickles.compiler
       pip_check: true
       python_version: ["${{ python_min }}.*", "*"]
+  - requirements:
+      run:
+        - python ${{ python_min }}.*
+    script:
+      interpreter: python
+      content: |
+        from gherkin.parser import Parser
+        from gherkin.pickles.compiler import Compiler
+
+        doc = Parser().parse("Feature: F\n  Scenario: S\n    Given a step\n")
+        assert doc["feature"]["children"][0]["scenario"]["steps"][0]["text"] == "a step"
+        doc["uri"] = "test.feature"
+        pickles = Compiler().compile(doc)
+        assert pickles[0]["steps"][0]["text"] == "a step"
 
 about:
   homepage: https://github.com/cucumber/gherkin
