@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "43.1.0"
+  version: "43.1.1"
 
 package:
   name: gherkin-official
@@ -9,7 +9,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/g/gherkin-official/gherkin_official-${{ version }}.tar.gz
-  sha256: 1ff635815e5360e1524358bb80b651fc90a4c2a9fde2f459095a98410208a155
+  sha256: 3953542a2f4bafa3676f597b8e75826d1af10895a14cbb88e976395c22eb0781
 
 build:
   number: 0
